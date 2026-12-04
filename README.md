@@ -1,0 +1,24 @@
+# Hora da História Xalingo
+
+Central das histórias narradas da Xalingo Brinquedos.
+Publicado em https://inovacaoxalingo.github.io/historias/
+
+Para incluir uma história nova, edite a lista `HISTORIAS` no fim do `index.html`
+(status: "ok", "breve" ou "oculto"). O menu (inovacaoxalingo.github.io/menu)
+lê essa mesma lista na busca dele.
+
+Cada história abre no player da própria página: as cenas trocam no segundo
+indicado em `cenas[].t`, o texto de `cenas[].leg` aparece embaixo da imagem e
+`audio` é o arquivo da narração. Sem `audio`, o player roda em prévia.
+
+Links úteis:
+- História direto: `.../historias/?h=jonas-e-a-baleia`
+- Histórias de um brinquedo (para o QR do adesivo): `.../historias/?ref=20810`
+- Uma coleção: `.../historias/?c=biblicas`
+
+Medição: Google Analytics (GA4, mesma propriedade do Menu, Manuais e RA), grupo
+de conteúdo "Historias", sem anúncios e sem sinais do Google. Eventos
+`select_content` com `content_type` = historia, historia_link, historia_fim,
+hora_de_dormir e hora_de_dormir_fim.
+
+© Xalingo Brinquedos. Todos os direitos reservados.
