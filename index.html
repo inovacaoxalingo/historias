@@ -185,6 +185,10 @@ a.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(14,44,107,.2
 @keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14)}}
 .pl-selo{position:absolute;z-index:3;left:14px;top:14px;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:800;background:#fff;color:#0a1f4f;border-radius:999px;padding:7px 13px;box-shadow:0 6px 16px rgba(10,31,79,.3);opacity:0;transform:translateY(-6px);transition:opacity .6s,transform .6s;pointer-events:none}
 .pl-selo.on{opacity:1;transform:none}.pl-selo svg{width:17px;height:17px;color:#FF9200}
+.pl-logo{position:absolute;z-index:3;top:12px;right:12px;display:flex;align-items:center;padding:7px 11px;border-radius:12px;background:rgba(10,31,79,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;transition:opacity .8s}
+.pl-logo img{height:24px;width:auto;display:block}
+.pl.noite .pl-logo{opacity:.55}
+@media (max-width:640px){.pl-logo{top:10px;right:10px;padding:5px 9px;border-radius:10px}.pl-logo img{height:19px}}
 .pl-prev{position:absolute;z-index:3;top:12px;left:12px;font-size:11.5px;font-weight:800;letter-spacing:.03em;background:rgba(255,255,255,.92);color:#0a1f4f;border-radius:999px;padding:4px 10px}
 .pl-grande{position:absolute;z-index:4;inset:0;display:grid;place-items:center;border:0;cursor:pointer;background:rgba(10,26,74,.35);padding:0}
 .pl-grande span{display:inline-flex;align-items:center;gap:10px;background:var(--yellow);color:#0a1f4f;font-weight:800;font-size:19px;padding:16px 24px;border-radius:999px;box-shadow:0 5px 0 var(--yellow-d),0 14px 30px rgba(0,0,0,.35)}
@@ -343,6 +347,7 @@ a.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(14,44,107,.2
     <div class="pl-palco" id="plPalco">
       <div class="pl-cenas" id="plCenas"></div>
       <span class="pl-selo" id="plSelo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3h4v3.2a2 2 0 1 1 0 3.6V13h-3.2a2 2 0 1 0-3.6 0H4V9.8a2 2 0 1 1 0-3.6V3h3.2a2 2 0 1 0 3.6 0z" transform="translate(2 3)"/></svg><span id="plSeloTxt">A cena do seu quebra-cabeça</span></span>
+      <span class="pl-logo" aria-hidden="true"><img id="plLogo" alt=""></span>
       <span class="pl-prev" id="plPrev" hidden>Prévia: imagens e narração provisórias</span>
       <span class="pl-onda" id="plOnda" aria-hidden="true"></span>
       <span class="pl-aviso" id="plAviso" hidden></span>
@@ -862,6 +867,8 @@ function midia() {
     navigator.mediaSession.setActionHandler('nexttrack', () => { const nx = proxima(H); if (nx) abrir(nx, { auto: true, push: false }); });
   } catch (e) {}
 }
+/* logo Xalingo no canto da cena: o mesmo arquivo do topo da página */
+$('#plLogo').src = document.querySelector('.fx-logo img').src;
 /* estrelas do modo noite */
 $('#plCeu').innerHTML = Array.from({ length: 40 }, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 53) % 100}%;animation-delay:-${(i % 7) * .6}s;opacity:${.3 + (i % 5) * .12}"></i>`).join('');
 
