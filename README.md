@@ -16,6 +16,10 @@ Arquivos de cada história ficam numa pasta própria, por coleção:
 as imagens das cenas (`jonas-c1.webp`...) e `narracao.m4a` (narração com música).
 Esses arquivos e os tempos das falas saem do renderizador de vídeo da história.
 
+Experiências com página própria (como o gibi animado do Guardião Cromo, em
+`herois/guardiao-cromo/`) entram na lista com o campo `url`: o cartão abre a
+página direto e elas não entram no player nem na Hora de dormir.
+
 Links úteis:
 - História direto: `.../historias/?h=jonas-e-a-baleia`
 - Histórias de um brinquedo (para o QR do adesivo): `.../historias/?ref=20810`

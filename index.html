@@ -372,7 +372,9 @@ a.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(14,44,107,.2
      desc     : uma ou duas frases
      prod     : [[nome do brinquedo, ref. com 5 dígitos], ...]
      capa     : imagem do cartão
-     audio    : arquivo da narração (mp3). Sem áudio, o player roda em prévia.
+     audio    : arquivo da narração (m4a/mp3). Sem áudio, o player roda em prévia.
+     url      : (opcional) experiência que abre em página própria, como o gibi animado; o cartão leva direto para ela
+     formato  : (opcional) texto do tipo, ex.: "Gibi animado"
      durS     : duração do áudio em segundos
      pecas    : (opcional) número de peças do quebra-cabeça da história
      cenas    : [{img, t (segundo em que a cena entra), foco, selo (1 = é a cena do quebra-cabeça)}]
@@ -380,7 +382,7 @@ a.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(14,44,107,.2
    Link direto para o adesivo/QR de um brinquedo: .../historias/?ref=20810
    O menu (inovacaoxalingo.github.io/menu) lê esta lista na busca dele.
    ===================================================================== */
-const COLECOES = [["biblicas","Aventuras Bíblicas","#FF9200","Arca Toys","assets/arca-toys.png"],["contos","Contos clássicos","#00A1FF",""]];
+const COLECOES = [["biblicas","Aventuras Bíblicas","#FF9200","Arca Toys","assets/arca-toys.png"],["herois","Heróis","#E10000",""],["contos","Contos clássicos","#00A1FF",""]];
 const HISTORIAS = [
  {
   "id": "jonas-e-a-baleia",
@@ -488,6 +490,20 @@ const HISTORIAS = [
   ]
  },
  {
+  "id": "guardiao-cromo",
+  "nome": "Guardião Cromo: o roubo das cores",
+  "colecao": "herois",
+  "status": "ok",
+  "destaque": 2,
+  "idade": [4, 99],
+  "formato": "Gibi animado",
+  "desc": "O Dr. Sombrio roubou as cores da Cidade Aurora! Aponte o celular para o quebra-cabeça montado e ajude o Guardião Cromo a devolver as cores, quadrinho por quadrinho.",
+  "prod": [["Quebra-Cabeça Guardião Cromo – 60 peças", "21498"]],
+  "capa": "herois/guardiao-cromo/arte.webp",
+  "url": "herois/guardiao-cromo/",
+  "botao": "Abrir o gibi"
+ },
+ {
   "id": "tres-porquinhos",
   "nome": "Os Três Porquinhos",
   "colecao": "contos",
@@ -530,7 +546,8 @@ const mede = (ev, p) => { if (window.xalMede) window.xalMede(ev, p); };
 const C = Object.fromEntries(COLECOES.map(([k, n, c, m, lg]) => [k, { n, c, m, lg }]));
 const lista = HISTORIAS.filter((x) => x.status !== 'oculto');
 const ok = (x) => x.status === 'ok';
-const tocaveis = lista.filter(ok);
+const propria = (x) => !!x.url;
+const tocaveis = lista.filter((x) => ok(x) && !propria(x));
 const ICO = {
   play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg>',
@@ -546,24 +563,25 @@ const idadeTxt = (x) => !x.idade || !x.idade.length ? '' : x.idade[1] >= 99 ? x.
 const tag = (x) => C[x.colecao] ? `<span class="tp p" style="--c:${C[x.colecao].c}">${esc(C[x.colecao].n)}</span>` : '';
 const marca = (x) => x.marca ? `<span class="mc">${ICO.arca}${esc(x.marca)}</span>` : '';
 const de = (x) => { const p = (x.prod || [])[0]; if (!p) return ''; return `<div class="de">Do brinquedo ${esc(p[0])}${p[1] ? ` <b>ref. ${fmt(p[1])}</b>` : ''}${x.pecas ? ` · cena de ${x.pecas} peças` : ''}</div>`; };
-const link = (x) => ok(x) ? ` href="?h=${encodeURIComponent(x.id)}"` : '';
+const link = (x) => !ok(x) ? '' : propria(x) ? ` href="${esc(x.url)}"` : ` href="?h=${encodeURIComponent(x.id)}"`;
+const botao = (x) => propria(x) ? (x.botao || 'Abrir') : 'Ouvir a história';
 const selo = (x) => !ok(x) ? '<span class="selo breve">Em breve</span>' : x.novo ? '<span class="selo novo">Novo</span>' : '';
 
 function card(x) {
   const tg = ok(x) ? 'a' : 'div';
-  const meta = [idadeTxt(x), x.durS ? mmssG(x.durS) + ' min' : '', x.livro].filter(Boolean).map(esc);
+  const meta = [idadeTxt(x), x.formato, x.durS ? mmssG(x.durS) + ' min' : '', x.livro].filter(Boolean).map(esc);
   if (x.marca) meta.push(marca(x));
   return `<${tg} class="card${ok(x) ? '' : ' breve'}"${link(x)} data-id="${esc(x.id)}">
     <div class="cv"><img src="${esc(x.capa)}" alt="" loading="lazy">${selo(x)}${ok(x) ? `<span class="pl-ic">${ICO.play}</span>` : ''}</div>
     <div class="bd"><div>${tag(x)}</div><h3>${esc(x.nome)}</h3>${meta.length ? `<div class="meta">${meta.join('<span aria-hidden="true">·</span>')}</div>` : ''}<p>${esc(x.desc)}</p>
-    ${de(x)}<span class="ir">${ok(x) ? ICO.play + 'Ouvir a história' : 'Em breve'}</span></div></${tg}>`;
+    ${de(x)}<span class="ir">${ok(x) ? ICO.play + esc(botao(x)) : 'Em breve'}</span></div></${tg}>`;
 }
 function grande(x, lado) {
   const tg = ok(x) ? 'a' : 'div';
   return `<${tg} class="big${lado ? '' : ' grande'}"${link(x)} data-id="${esc(x.id)}"><div class="cv"><img src="${esc(x.capa)}" alt=""></div>${selo(x)}
     <div class="tx"><div>${tag(x)}</div><h2>${esc(x.nome)}</h2><p>${esc(x.desc)}</p>
     ${!lado && x.livro ? `<span class="lv">${ICO.livro}${esc(x.livro)}${x.marca ? ' · ' + esc(x.marca) : ''}</span><br>` : ''}
-    ${!lado && ok(x) ? `<span class="ir">${ICO.play}Ouvir agora</span>` : ''}</div></${tg}>`;
+    ${!lado && ok(x) ? `<span class="ir">${ICO.play}${propria(x) ? esc(botao(x)) : 'Ouvir agora'}</span>` : ''}</div></${tg}>`;
 }
 
 /* ---------- lista, busca e coleções ---------- */
@@ -598,8 +616,9 @@ function desenha() {
   $('#qx').hidden = !q;
   document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', (c.dataset.c || '') === filtro));
 }
-const dest = tocaveis.filter((x) => x.destaque)[0] || tocaveis[0] || lista[0];
-const lado = (tocaveis.length > 1 ? tocaveis : lista).filter((x) => x !== dest).slice(0, 2);
+const abertas = lista.filter(ok);
+const dest = abertas.filter((x) => x.destaque === 1)[0] || abertas[0] || lista[0];
+const lado = abertas.filter((x) => x !== dest).sort((a, b) => (b.destaque === 2) - (a.destaque === 2)).slice(0, 2);
 $('#hero').innerHTML = (dest ? grande(dest) : '') + (lado.length ? `<div class="side">${lado.map((x) => grande(x, 1)).join('')}</div>` : '');
 const usadas = COLECOES.filter(([k]) => lista.some((x) => x.colecao === k));
 $('#chips').innerHTML = `<button class="chip on" type="button" data-c="">Todas</button>` + usadas.map(([k, n, c]) => `<button class="chip" type="button" data-c="${k}" style="--c:${c}"><i></i>${esc(n)}</button>`).join('');
@@ -817,7 +836,7 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href^="?h="]');
   if (!a) return;
   const x = lista.find((y) => y.id === a.dataset.id);
-  if (!x || !ok(x)) return;
+  if (!x || !ok(x) || propria(x)) return;
   e.preventDefault(); abrir(x, { auto: true });
 });
 $('#btDormir').addEventListener('click', () => {
@@ -826,7 +845,8 @@ $('#btDormir').addEventListener('click', () => {
 });
 window.addEventListener('popstate', () => { if (!pl.hidden) { empurrou = false; fechar(true); } });
 const hIni = P.get('h') && lista.find((y) => y.id === P.get('h') && ok(y));
-if (hIni) { abrir(hIni, { auto: false, push: false }); mede('select_content', { content_type: 'historia_link', content_id: hIni.id }); }
+if (hIni && propria(hIni)) location.replace(hIni.url);
+else if (hIni) { abrir(hIni, { auto: false, push: false }); mede('select_content', { content_type: 'historia_link', content_id: hIni.id }); }
 })();
 </script>
 </body>
