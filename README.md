@@ -20,6 +20,9 @@ Experiências com página própria (como o gibi animado do Guardião Cromo, em
 `herois/guardiao-cromo/`) entram na lista com o campo `url`: o cartão abre a
 página direto e elas não entram no player nem na Hora de dormir.
 
+Histórias com imagens quadradas (como as da Memória da Fé Big, ref. 2085.4) usam
+`"razao": 1`, e `seloTxt` troca o texto da etiqueta da cena do produto.
+
 Links úteis:
 - História direto: `.../historias/?h=jonas-e-a-baleia`
 - Histórias de um brinquedo (para o QR do adesivo): `.../historias/?ref=20810`
