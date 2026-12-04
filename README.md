@@ -11,6 +11,11 @@ Cada história abre no player da própria página: as cenas trocam no segundo
 indicado em `cenas[].t`, o texto de `cenas[].leg` aparece embaixo da imagem e
 `audio` é o arquivo da narração. Sem `audio`, o player roda em prévia.
 
+Arquivos de cada história ficam numa pasta própria, por coleção:
+`aventuras-biblicas/jonas/` tem `arte.webp` (a cena do quebra-cabeça, usada na capa),
+as imagens das cenas (`jonas-c1.webp`...) e `narracao.m4a` (narração com música).
+Esses arquivos e os tempos das falas saem do renderizador de vídeo da história.
+
 Links úteis:
 - História direto: `.../historias/?h=jonas-e-a-baleia`
 - Histórias de um brinquedo (para o QR do adesivo): `.../historias/?ref=20810`

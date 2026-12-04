@@ -111,6 +111,7 @@ a{color:inherit}img{display:block;max-width:100%}button,input{font:inherit;color
 .col-h h3 i{width:14px;height:14px;border-radius:4px;background:var(--c)}
 .col-h .mc{font-size:13px;font-weight:800;color:var(--navy);background:#fff;border-radius:999px;padding:4px 11px 4px 9px;box-shadow:0 2px 8px rgba(14,44,107,.08)}
 .col-h small{font-size:13.5px;color:var(--muted)}
+.col-h .lg{display:inline-flex;align-items:center;background:#fff;border-radius:999px;padding:5px 12px;box-shadow:0 2px 8px rgba(14,44,107,.08)}.col-h .lg img{height:26px;width:auto}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .card{display:flex;flex-direction:column;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 28px rgba(14,44,107,.13);text-decoration:none;position:relative;transition:transform .12s,box-shadow .12s}
 a.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(14,44,107,.2)}
@@ -179,6 +180,8 @@ a.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(14,44,107,.2
 .pl-cenas img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.1s ease,filter .8s;transform-origin:var(--foco,50% 50%)}
 .pl-cenas img.on{opacity:1;animation:kb 12s ease-in-out infinite alternate}
 @keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14)}}
+.pl-selo{position:absolute;z-index:3;left:14px;top:14px;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:800;background:#fff;color:#0a1f4f;border-radius:999px;padding:7px 13px;box-shadow:0 6px 16px rgba(10,31,79,.3);opacity:0;transform:translateY(-6px);transition:opacity .6s,transform .6s;pointer-events:none}
+.pl-selo.on{opacity:1;transform:none}.pl-selo svg{width:17px;height:17px;color:#FF9200}
 .pl-prev{position:absolute;z-index:3;top:12px;left:12px;font-size:11.5px;font-weight:800;letter-spacing:.03em;background:rgba(255,255,255,.92);color:#0a1f4f;border-radius:999px;padding:4px 10px}
 .pl-grande{position:absolute;z-index:4;inset:0;display:grid;place-items:center;border:0;cursor:pointer;background:rgba(10,26,74,.35);padding:0}
 .pl-grande span{display:inline-flex;align-items:center;gap:10px;background:var(--yellow);color:#0a1f4f;font-weight:800;font-size:19px;padding:16px 24px;border-radius:999px;box-shadow:0 5px 0 var(--yellow-d),0 14px 30px rgba(0,0,0,.35)}
@@ -329,6 +332,7 @@ a.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(14,44,107,.2
   <div class="pl-meio">
     <div class="pl-palco" id="plPalco">
       <div class="pl-cenas" id="plCenas"></div>
+      <span class="pl-selo" id="plSelo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3h4v3.2a2 2 0 1 1 0 3.6V13h-3.2a2 2 0 1 0-3.6 0H4V9.8a2 2 0 1 1 0-3.6V3h3.2a2 2 0 1 0 3.6 0z" transform="translate(2 3)"/></svg>A cena do seu quebra-cabeça</span>
       <span class="pl-prev" id="plPrev" hidden>Prévia: imagens e narração provisórias</span>
       <span class="pl-onda" id="plOnda" aria-hidden="true"></span>
       <span class="pl-aviso" id="plAviso" hidden></span>
@@ -353,7 +357,7 @@ a.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(14,44,107,.2
 <script>
 /* =====================================================================
    HISTÓRIAS NARRADAS — é só aqui que se mexe para incluir uma nova.
-   COLECOES: [chave, nome, cor, marca]
+   COLECOES: [chave, nome, cor, marca, logo da marca]
    HISTORIAS:
      id       : nome curto, sem espaço (vira o link: .../historias/?h=id)
      nome     : nome que aparece no cartão
@@ -368,11 +372,14 @@ a.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(14,44,107,.2
      prod     : [[nome do brinquedo, ref. com 5 dígitos], ...]
      capa     : imagem do cartão
      audio    : arquivo da narração (mp3). Sem áudio, o player roda em prévia.
-     cenas    : [{img, t (segundo em que a cena entra), leg (texto da narração), foco}]
+     durS     : duração do áudio em segundos
+     pecas    : (opcional) número de peças do quebra-cabeça da história
+     cenas    : [{img, t (segundo em que a cena entra), foco, selo (1 = é a cena do quebra-cabeça)}]
+     falas    : [{t (segundo), txt}] — o texto aparece embaixo da cena enquanto é narrado
    Link direto para o adesivo/QR de um brinquedo: .../historias/?ref=20810
    O menu (inovacaoxalingo.github.io/menu) lê esta lista na busca dele.
    ===================================================================== */
-const COLECOES = [["biblicas","Aventuras Bíblicas","#FF9200","Arca Toys"],["contos","Contos clássicos","#00A1FF",""]];
+const COLECOES = [["biblicas","Aventuras Bíblicas","#FF9200","Arca Toys","assets/arca-toys.png"],["contos","Contos clássicos","#00A1FF",""]];
 const HISTORIAS = [
  {
   "id": "jonas-e-a-baleia",
@@ -384,9 +391,31 @@ const HISTORIAS = [
   "novo": 1,
   "idade": [2, 99],
   "livro": "Livro de Jonas",
+  "pecas": 8,
   "desc": "Jonas recebe um pedido de Deus, tenta fugir de barco e passa três dias dentro de um grande peixe. Uma história sobre ouvir e recomeçar.",
   "prod": [["Quebra-Cabeça Progressivo Aventuras Bíblicas", "20810"]],
-  "capa": "capas/jonas.svg"
+  "capa": "aventuras-biblicas/jonas/arte.webp",
+  "audio": "aventuras-biblicas/jonas/narracao.m4a",
+  "durS": 94.1,
+  "cenas": [
+   {"img": "aventuras-biblicas/jonas/jonas-c1.webp", "t": 0, "foco": "36% 46%"},
+   {"img": "aventuras-biblicas/jonas/jonas-c2.webp", "t": 17.43, "foco": "55% 50%"},
+   {"img": "aventuras-biblicas/jonas/jonas-c3.webp", "t": 25.25, "foco": "55% 35%"},
+   {"img": "aventuras-biblicas/jonas/jonas-c4.webp", "t": 54.02, "foco": "58% 48%"},
+   {"img": "aventuras-biblicas/jonas/arte.webp", "t": 65.77, "foco": "50% 45%", "selo": 1},
+   {"img": "aventuras-biblicas/jonas/jonas-c6.webp", "t": 74.0, "foco": "42% 48%"}
+  ],
+  "falas": [
+   {"t": 2.6, "txt": "Era uma vez um homem chamado Jonas. Um dia, Deus pediu a ele uma coisa muito importante: ir até a grande cidade de Nínive e levar um recado para as pessoas de lá."},
+   {"t": 17.43, "txt": "Mas Jonas não quis ir. Ele entrou em um barco e foi para bem longe, para o outro lado do mar."},
+   {"t": 25.25, "txt": "No meio da viagem, veio uma tempestade enorme. O vento soprava forte e as ondas balançavam o barco para lá e para cá. Jonas sabia que tinha fugido de Deus... e, tibum, foi parar dentro do mar!"},
+   {"t": 42.28, "txt": "Mas Deus não deixou Jonas sozinho. Mandou um peixe muito grande, grande como uma baleia, que engoliu Jonas inteirinho, sem machucar."},
+   {"t": 54.02, "txt": "Jonas ficou três dias e três noites lá dentro. Ali, bem quietinho, ele orou: pediu desculpas a Deus e prometeu fazer o que era certo."},
+   {"t": 65.77, "txt": "Então o grande peixe nadou até a praia e, puf, soltou Jonas na areia, são e salvo!"},
+   {"t": 74.0, "txt": "Dessa vez, Jonas foi até Nínive e levou o recado de Deus. E aprendeu que Deus está sempre por perto e que sempre dá para recomeçar."},
+   {"t": 84.68, "txt": "Essa história está na Bíblia, no livro de Jonas."},
+   {"t": 89.0, "txt": ""}
+  ]
  },
  {
   "id": "daniel-na-cova-dos-leoes",
@@ -397,22 +426,68 @@ const HISTORIAS = [
   "novo": 1,
   "idade": [2, 99],
   "livro": "Livro de Daniel",
-  "desc": "Daniel continua orando a Deus mesmo com a ordem do rei e passa a noite numa cova cheia de leões. Uma história de coragem e confiança.",
+  "pecas": 15,
+  "desc": "Daniel continua orando a Deus mesmo com a nova lei do rei e passa a noite numa cova cheia de leões. Uma história de coragem e confiança.",
   "prod": [["Quebra-Cabeça Progressivo Aventuras Bíblicas", "20810"]],
-  "capa": "capas/daniel.svg"
+  "capa": "aventuras-biblicas/daniel/arte.webp",
+  "audio": "aventuras-biblicas/daniel/narracao.m4a",
+  "durS": 93.76,
+  "cenas": [
+   {"img": "aventuras-biblicas/daniel/daniel-c1.webp", "t": 0, "foco": "60% 50%"},
+   {"img": "aventuras-biblicas/daniel/daniel-c2.webp", "t": 13.49, "foco": "45% 45%"},
+   {"img": "aventuras-biblicas/daniel/daniel-c3.webp", "t": 26.64, "foco": "56% 38%"},
+   {"img": "aventuras-biblicas/daniel/daniel-c4.webp", "t": 34.27, "foco": "30% 40%"},
+   {"img": "aventuras-biblicas/daniel/arte.webp", "t": 46.13, "foco": "50% 45%", "selo": 1},
+   {"img": "aventuras-biblicas/daniel/daniel-c6.webp", "t": 63.11, "foco": "50% 48%"}
+  ],
+  "falas": [
+   {"t": 2.6, "txt": "Daniel amava muito a Deus. Todos os dias, de manhã, de tarde e de noite, ele parava tudo para orar."},
+   {"t": 13.49, "txt": "O rei gostava muito de Daniel. Mas alguns homens ficaram com inveja e convenceram o rei a fazer uma lei: durante trinta dias, ninguém podia orar a Deus."},
+   {"t": 26.64, "txt": "Daniel ficou sabendo da lei. Mesmo assim, abriu a janela do quarto e orou, como sempre fazia."},
+   {"t": 34.27, "txt": "Por causa disso, levaram Daniel para uma cova cheia de leões. O rei ficou muito triste e passou a noite inteira acordado, pensando no amigo."},
+   {"t": 46.13, "txt": "Mas, lá na cova, aconteceu uma coisa linda. Deus mandou um anjo, e os leões ficaram mansinhos, sem fazer mal nenhum. Um deles até bocejou de sono! Daniel passou a noite em paz, bem pertinho deles."},
+   {"t": 63.11, "txt": "De manhã bem cedo, o rei correu até a cova e chamou: “Daniel, o seu Deus protegeu você?” E Daniel respondeu: “Sim, meu rei! Estou bem. Deus cuidou de mim.”"},
+   {"t": 75.83, "txt": "O rei ficou cheio de alegria e mandou tirar Daniel de lá. E todo mundo ficou sabendo que Deus cuida de quem confia nele."},
+   {"t": 85.08, "txt": "Essa história está na Bíblia, no livro de Daniel."},
+   {"t": 88.66, "txt": ""}
+  ]
  },
  {
   "id": "arca-de-noe",
-  "nome": "A Arca de Noé",
+  "nome": "Arca de Noé",
   "colecao": "biblicas",
   "marca": "Arca Toys",
   "status": "ok",
   "novo": 1,
   "idade": [2, 99],
   "livro": "Gênesis",
-  "desc": "Noé constrói uma arca enorme, os animais entram de dois em dois e, depois da chuva, aparece o arco-íris.",
+  "pecas": 30,
+  "desc": "Noé constrói uma arca enorme, os animais chegam de dois em dois e, depois de muita chuva, aparece o arco-íris da promessa.",
   "prod": [["Quebra-Cabeça Progressivo Aventuras Bíblicas", "20810"]],
-  "capa": "capas/arca.svg"
+  "capa": "aventuras-biblicas/noe/arte.webp",
+  "audio": "aventuras-biblicas/noe/narracao.m4a",
+  "durS": 109.18,
+  "cenas": [
+   {"img": "aventuras-biblicas/noe/noe-c1.webp", "t": 0, "foco": "40% 45%"},
+   {"img": "aventuras-biblicas/noe/noe-c2.webp", "t": 26.02, "foco": "45% 55%"},
+   {"img": "aventuras-biblicas/noe/noe-c3.webp", "t": 36.78, "foco": "45% 55%"},
+   {"img": "aventuras-biblicas/noe/noe-c4.webp", "t": 49.34, "foco": "50% 50%"},
+   {"img": "aventuras-biblicas/noe/arte.webp", "t": 63.91, "foco": "50% 50%", "selo": 1},
+   {"img": "aventuras-biblicas/noe/noe-c6.webp", "t": 73.25, "foco": "52% 40%"},
+   {"img": "aventuras-biblicas/noe/noe-c7.webp", "t": 84.55, "foco": "55% 45%"}
+  ],
+  "falas": [
+   {"t": 2.6, "txt": "Há muito, muito tempo, vivia um homem bom chamado Noé. Noé amava a Deus e cuidava com carinho da sua família."},
+   {"t": 12.66, "txt": "Um dia, Deus avisou: “Noé, vai chover muito, muito mesmo. Construa um barco bem grande, uma arca, para guardar a sua família e os animais.”"},
+   {"t": 26.02, "txt": "Noé obedeceu. Serrou madeira, bateu martelo e trabalhou por muito tempo. Tábua por tábua, a arca ficou pronta."},
+   {"t": 36.78, "txt": "Então os animais foram chegando, de dois em dois: os elefantes, as girafas, o leão e a leoa, as zebras, as araras... Tinha lugar para todo mundo!"},
+   {"t": 49.34, "txt": "Quando todos entraram, a chuva começou. Choveu durante quarenta dias e quarenta noites. A água subiu, subiu, e a arca flutuou, balançando devagarinho sobre as ondas."},
+   {"t": 63.91, "txt": "Lá dentro, todos estavam seguros. E, lá fora, a baleia, a tartaruga e os peixinhos nadavam por perto."},
+   {"t": 73.25, "txt": "Um dia, a chuva parou e o sol voltou a brilhar. Noé soltou uma pombinha, e ela voltou com um raminho verde no bico: a terra estava secando!"},
+   {"t": 84.55, "txt": "Quando todos saíram da arca, um lindo arco-íris apareceu no céu. Era o sinal da promessa de Deus: nunca mais a água cobriria a terra inteira. E Noé e sua família agradeceram, muito felizes."},
+   {"t": 100.36, "txt": "Essa história está na Bíblia, no livro de Gênesis."},
+   {"t": 104.08, "txt": ""}
+  ]
  },
  {
   "id": "tres-porquinhos",
@@ -454,7 +529,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const sem = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const fmt = (r) => r && r.length === 5 ? r.slice(0, 4) + '.' + r.slice(4) : (r || '');
 const mede = (ev, p) => { if (window.xalMede) window.xalMede(ev, p); };
-const C = Object.fromEntries(COLECOES.map(([k, n, c, m]) => [k, { n, c, m }]));
+const C = Object.fromEntries(COLECOES.map(([k, n, c, m, lg]) => [k, { n, c, m, lg }]));
 const lista = HISTORIAS.filter((x) => x.status !== 'oculto');
 const ok = (x) => x.status === 'ok';
 const tocaveis = lista.filter(ok);
@@ -468,16 +543,17 @@ const ICO = {
   grade: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>'
 };
 const LUA_G = '<svg class="lua" viewBox="0 0 120 120" aria-hidden="true"><path d="M78 14a48 48 0 1 0 28 72A40 40 0 0 1 78 14z" fill="#ffe48a"/><path d="M50 60q4 4 8 0M34 64q4 4 8 0" fill="none" stroke="#b48f00" stroke-width="3" stroke-linecap="round"/></svg>';
+const mmssG = (s) => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const idadeTxt = (x) => !x.idade || !x.idade.length ? '' : x.idade[1] >= 99 ? x.idade[0] + '+ anos' : x.idade[0] + ' a ' + x.idade[1] + ' anos';
 const tag = (x) => C[x.colecao] ? `<span class="tp p" style="--c:${C[x.colecao].c}">${esc(C[x.colecao].n)}</span>` : '';
 const marca = (x) => x.marca ? `<span class="mc">${ICO.arca}${esc(x.marca)}</span>` : '';
-const de = (x) => { const p = (x.prod || [])[0]; if (!p) return ''; return `<div class="de">Do brinquedo ${esc(p[0])}${p[1] ? ` <b>ref. ${fmt(p[1])}</b>` : ''}</div>`; };
+const de = (x) => { const p = (x.prod || [])[0]; if (!p) return ''; return `<div class="de">Do brinquedo ${esc(p[0])}${p[1] ? ` <b>ref. ${fmt(p[1])}</b>` : ''}${x.pecas ? ` · cena de ${x.pecas} peças` : ''}</div>`; };
 const link = (x) => ok(x) ? ` href="?h=${encodeURIComponent(x.id)}"` : '';
 const selo = (x) => !ok(x) ? '<span class="selo breve">Em breve</span>' : x.novo ? '<span class="selo novo">Novo</span>' : '';
 
 function card(x) {
   const tg = ok(x) ? 'a' : 'div';
-  const meta = [idadeTxt(x), x.livro].filter(Boolean).map(esc);
+  const meta = [idadeTxt(x), x.durS ? mmssG(x.durS) + ' min' : '', x.livro].filter(Boolean).map(esc);
   if (x.marca) meta.push(marca(x));
   return `<${tg} class="card${ok(x) ? '' : ' breve'}"${link(x)} data-id="${esc(x.id)}">
     <div class="cv"><img src="${esc(x.capa)}" alt="" loading="lazy">${selo(x)}${ok(x) ? `<span class="pl-ic">${ICO.play}</span>` : ''}</div>
@@ -512,11 +588,11 @@ function desenha() {
   if (!it.length) {
     $('#lista').innerHTML = `<div class="grade"><div class="vazio"><b>Nenhuma história para “${esc(q.trim())}”.</b>Tente outro nome ou a ref. que está na caixa. Ou veja a <a href="https://inovacaoxalingo.github.io/ra/">realidade aumentada</a> e os <a href="https://inovacaoxalingo.github.io/jogos/">jogos digitais</a>.</div></div>`;
   } else if (inicio) {
-    $('#lista').innerHTML = COLECOES.map(([k, n, c, m]) => {
+    $('#lista').innerHTML = COLECOES.map(([k, n, c, m, lg]) => {
       const dela = it.filter((x) => x.colecao === k);
       if (!dela.length) return '';
       const prontas = dela.filter(ok).length;
-      return `<div class="col"><div class="col-h"><h3 style="--c:${c}"><i></i>${esc(n)}</h3>${m ? `<span class="mc">${ICO.arca}${esc(m)}</span>` : ''}<small>${prontas ? prontas + (prontas === 1 ? ' história' : ' histórias') : 'Em breve'}</small></div><div class="grade">${dela.map(card).join('')}</div></div>`;
+      return `<div class="col"><div class="col-h"><h3 style="--c:${c}"><i></i>${esc(n)}</h3>${lg ? `<span class="lg"><img src="${esc(lg)}" alt="${esc(m)}"></span>` : m ? `<span class="mc">${ICO.arca}${esc(m)}</span>` : ''}<small>${prontas ? prontas + (prontas === 1 ? ' história' : ' histórias') : 'Em breve'}</small></div><div class="grade">${dela.map(card).join('')}</div></div>`;
     }).join('');
   } else {
     $('#lista').innerHTML = `<div class="grade">${it.map(card).join('')}</div>`;
@@ -537,12 +613,12 @@ desenha();
 
 /* ================= player ================= */
 const pl = $('#pl'), audio = $('#plAudio'), palco = $('#plPalco');
-let H = null, cenas = [], idx = -1, tocando = false, vt = 0, vdur = 0, ultimo = 0, raf = 0;
+let H = null, cenas = [], falas = [], fIdx = -2, idx = -1, tocando = false, vt = 0, vdur = 0, ultimo = 0, raf = 0;
 let noite = false, timerMin = 20, timerFim = 0, empurrou = false, acabouJa = false, esperaProx = 0, origemFoco = null;
 const PREVIA_S = 6;   /* segundos por cena quando ainda não há narração */
 
 function cenasDe(x) {
-  if (x.cenas && x.cenas.length) return x.cenas.map((c) => ({ img: c.img, t: +c.t || 0, leg: c.leg || '', foco: c.foco || '50% 50%' }));
+  if (x.cenas && x.cenas.length) return x.cenas.map((c) => ({ img: c.img, t: +c.t || 0, leg: c.leg || '', foco: c.foco || '50% 50%', selo: !!c.selo }));
   return ['50% 50%', '80% 55%', '25% 60%', '65% 30%', '45% 75%', '70% 50%'].map((foco, i) => ({ img: x.capa, t: i * PREVIA_S, leg: '', foco }));
 }
 const previa = () => !(H && H.audio);
@@ -553,7 +629,7 @@ const mmss = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s /
 function abrir(x, o) {
   o = o || {};
   clearTimeout(esperaProx);
-  H = x; cenas = cenasDe(x); idx = -1; vt = 0; acabouJa = false; tocando = false;
+  H = x; cenas = cenasDe(x); falas = (x.falas || []).slice().sort((a, b) => a.t - b.t); fIdx = -2; idx = -1; vt = 0; acabouJa = false; tocando = false;
   vdur = cenas.length * PREVIA_S;
   $('#plNome').textContent = x.nome;
   $('#plCol').innerHTML = (x.marca ? ICO.arca : '') + esc([C[x.colecao] ? C[x.colecao].n : '', x.marca].filter(Boolean).join(' · '));
@@ -610,12 +686,15 @@ function atualiza() {
   $('#plTrilho').setAttribute('aria-valuetext', mmss(t) + ' de ' + mmss(d));
   let i = 0; for (let k = 0; k < cenas.length; k++) if (cenas[k].t <= t + 0.01) i = k;
   if (i !== idx) mostraCena(i);
+  if (falas.length) { let f = -1; for (let k = 0; k < falas.length; k++) if (falas[k].t <= t + 0.05) f = k; if (f !== fIdx) { fIdx = f; const leg = $('#plLeg'); leg.classList.remove('prov'); leg.textContent = f >= 0 ? falas[f].txt : ''; } }
 }
 function mostraCena(i) {
   idx = i;
   pl.querySelectorAll('#plCenas img').forEach((im, k) => im.classList.toggle('on', k === i));
   pl.querySelectorAll('#plPontos button').forEach((b, k) => b.classList.toggle('on', k === i));
   const c = cenas[i] || {}, leg = $('#plLeg');
+  $('#plSelo').classList.toggle('on', !!c.selo);
+  if (falas.length) return;
   if (c.leg) { leg.textContent = c.leg; leg.classList.remove('prov'); }
   else { leg.textContent = previa() ? `Cena ${i + 1} de ${cenas.length} · aqui aparece o texto da narração` : ''; leg.classList.add('prov'); }
 }
@@ -677,7 +756,7 @@ function setNoite(on, quieto) {
 function midia() {
   if (!('mediaSession' in navigator) || !H) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: H.nome, artist: 'Hora da História · Xalingo', album: C[H.colecao] ? C[H.colecao].n : '' });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: H.nome, artist: 'Hora da História · Xalingo', album: C[H.colecao] ? C[H.colecao].n : '', artwork: /\.(webp|jpe?g|png)$/.test(H.capa) ? [{ src: new URL(H.capa, location.href).href, sizes: '1600x1095', type: 'image/' + (H.capa.endsWith('.png') ? 'png' : H.capa.endsWith('.webp') ? 'webp' : 'jpeg') }] : [] });
     navigator.mediaSession.setActionHandler('play', tocar);
     navigator.mediaSession.setActionHandler('pause', pausar);
     navigator.mediaSession.setActionHandler('nexttrack', () => { const nx = proxima(H); if (nx) abrir(nx, { auto: true, push: false }); });
