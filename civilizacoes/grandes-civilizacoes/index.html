@@ -382,6 +382,16 @@ html.cel .phone{position:fixed;inset:0;width:100%;height:100%;max-width:none;asp
 .stage.landp #menu.mc #mMain .mb.feito{background:rgba(255,250,240,.2);color:#fff7e6;font:700 15px system-ui,sans-serif}
 .stage.landp #menu.mc #mMain .mlogo{max-height:32vh;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
 #menu a.mb{display:block;text-align:center;text-decoration:none}#menu .mjogo{background:#fffaf0}
+@media (max-width:900px),(pointer:coarse){.phone{background:#160e07}}
+/* dentro do gibi a borda do iPhone já foi descontada (a .phone tem o padding da borda): sem env() de novo, senão conta 2 vezes */
+.stage.landp #menu.v-main #mMain{padding-top:52px}
+.stage.landp #mSom{top:12px;left:12px}.stage.landp #mMain .mlang{top:16px;left:68px}
+.stage.landp #mFull{top:12px;right:12px}.stage.landp #menuClose{top:12px;right:68px}
+.stage.landp #menu.ma .mkids,.stage.landp #menu.mb_ .mkids{left:4px}
+#menu.v-main #mMain #mMais{right:14px;bottom:14px}
+@media (max-height:345px){.stage.landp #mMain .mlogo{max-height:22vh}.stage.landp #menu.v-main #mMain{gap:8px}.stage.landp #mMain .mrow{gap:9px}}
+html.ios-app,html.ios-app body{height:var(--appH,100%)!important;bottom:auto!important}
+html.ios-app .wrap,html.ios-app .phone{bottom:auto!important;height:var(--appH,100%)!important}
 /* travinha: dicas na câmera e tela de ajuda quando a câmera não abre */
 #camtips{position:absolute;left:5%;right:5%;bottom:2.5%;z-index:3;display:none;background:rgba(29,20,11,.92);color:#fff7e6;border:1px solid rgba(255,211,106,.55);border-radius:14px;padding:9px 12px;font:600 13px/1.35 system-ui,sans-serif}
 #camtips b{display:block;color:#ffd36a;font-size:14px;margin-bottom:3px}#camtips span{display:block}
@@ -1223,8 +1233,22 @@ function telaCheia(){if(fsOn()){try{(document.exitFullscreen||document.webkitExi
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(phase==='menu')desenhaHub()}));
 document.getElementById('fsStart').onclick=e=>{e.stopPropagation();telaCheia()};
 if(standalone())document.getElementById('fsStart').style.display='none';
+if(navigator.standalone===true){const de=document.documentElement;de.classList.add('ios-app');
+  const altura=()=>{const a=screen.width,b=screen.height,emPe=matchMedia('(orientation: portrait)').matches;de.style.setProperty('--appH',(emPe?Math.max(a,b):Math.min(a,b))+'px')};
+  altura();setTimeout(()=>dispatchEvent(new Event('resize')),60);addEventListener('resize',altura);
+  addEventListener('orientationchange',()=>{altura();setTimeout(altura,300);setTimeout(()=>{altura();dispatchEvent(new Event('resize'))},700)});}
 function setSom(off){SOM_OFF=off;MASTER.gain.value=off?0:1;try{localStorage.setItem('xalingo_gibi950_som',off?'0':'1')}catch(e){}PANELS.forEach(q=>{if(q.v)q.v.muted=off||!audioOk})}
-function desenhaHub(){
+function ajustaDeitado(){const k=document.getElementById('mKids'),row=menuEl.querySelector('#mMain .mrow'),mais=document.getElementById('mMais');
+  if(!k||!row||!mais)return;k.style.height='';k.style.display='';mais.style.scale='';row.style.width='';
+  if(!stage.classList.contains('landp')||phase!=='menu'||!menuEl.classList.contains('v-main'))return;
+  const S=stage.getBoundingClientRect();let R=row.getBoundingClientRect(),M=mais.getBoundingClientRect();
+  const precisa=M.width*.8+(S.right-M.right)+8;if(S.right-R.right<precisa){const w=Math.max(280,S.width-2*precisa);row.style.width=w+'px';R=row.getBoundingClientRect();}
+  const livreD=M.right-R.right-8;if(M.width>livreD){mais.style.transformOrigin='100% 100%';mais.style.scale=String(Math.max(.62,livreD/M.width).toFixed(3));}
+  if(k.naturalWidth){const K=k.getBoundingClientRect(),livre=R.left-K.left-6,asp=k.naturalWidth/k.naturalHeight,h=Math.min(S.height*.44,livre/asp);
+    if(h<72)k.style.display='none';else k.style.height=Math.floor(h)+'px';}}
+document.getElementById('mKids').addEventListener('load',()=>{if(phase==='menu')ajustaDeitado()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(phase==='menu')ajustaDeitado()});
+function desenhaHub(){setTimeout(ajustaDeitado,0);
   const h=document.getElementById('mHist'),s=document.getElementById('mScan');
   h.textContent=(LIBERADO?'📖 ':'🔒 ')+tr('verHist');h.classList.toggle('trancado',!LIBERADO);
   document.getElementById('mInfo').style.display=LIBERADO?'none':'';
