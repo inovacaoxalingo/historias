@@ -20,6 +20,10 @@ Experiências com página própria (como o gibi animado do Guardião Cromo, em
 `herois/guardiao-cromo/`) entram na lista com o campo `url`: o cartão abre a
 página direto e elas não entram no player nem na Hora de dormir.
 
+O gibi animado do Quebra-cabeça Grandes Civilizações 360° (ref. 2129.8), com as 4 histórias
+(Egito, Grécia, Roma e Inca), fica em `civilizacoes/grandes-civilizacoes/`, na coleção "Grandes Civilizações".
+Original e programas de montagem: Y:\\DADOS_DEP\\100 - CLAUDE MEMORIAS XALINGO\\qc-onda-civilizacoes-950\\historinha.
+
 Histórias com imagens quadradas (como as da Memória da Fé Big, ref. 2085.4) usam
 `"razao": 1`, e `seloTxt` troca o texto da etiqueta da cena do produto.
 
